@@ -1,5 +1,4 @@
 import os
-os.system("pip install discord.py==1.7.3")
 import discord
 import json
 import asyncio
@@ -8,7 +7,7 @@ from discord.ext import commands
 with open('config.json') as f:
     config = json.load(f)
 
-token = config['token']
+token = os.environ.get('DISCORD_TOKEN') or config['token']
 prefix = config['prefix']
 guild_id = int(config['guild_id'])
 channel_name = config['channel_name']
@@ -17,7 +16,7 @@ delay = config['delay']
 dm_reply = config['dm_reply']
 dm_reply_message = config['dm_reply_message']
 
-bot = commands.Bot(command_prefix=prefix, intents=discord.Intents.all(), self_bot=True)
+bot = commands.Bot(command_prefix=prefix, intents=discord.Intents.default())
 
 @bot.event
 async def on_ready():
@@ -40,4 +39,4 @@ async def on_message(message):
     if dm_reply and message.channel.type == discord.ChannelType.private:
         await message.channel.send(dm_reply_message)
 
-bot.run(token, bot=False)
+bot.run(token)
